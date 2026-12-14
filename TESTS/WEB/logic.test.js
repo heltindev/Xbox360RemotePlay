@@ -59,3 +59,19 @@ test("English and Portuguese strings have identical keys", () => {
     for (const value of Object.values(L.I18N[lang])) assert.ok(value.length > 0);
   }
 });
+
+test("gamepad remapping moves actions to other buttons", () => {
+  const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+  buttons[2].pressed = true; // physically X, remapped to A below
+  buttons[5].value = 1;      // physically RB, remapped to RT below
+  const pad = { buttons, axes: [0, 0, 0, 0] };
+  const map = { ...L.DEFAULT_GAMEPAD_MAP, a: 2, x: 0, rt: 5, rb: 7 };
+  const s = L.gamepadState(pad, { deadzone: 0.12, sensitivity: 1, gamepadMap: map });
+  assert.equal(s.buttons, L.BUTTON_BITS.a);
+  assert.equal(s.rt, 255);
+  const clean = L.sanitizeSettings({ transport: "webrtc", touchOffset: 999, gamepadMap: { a: 99, b: 3 } });
+  assert.equal(clean.transport, "auto");
+  assert.equal(clean.touchOffset, 80);
+  assert.equal(clean.gamepadMap.a, L.DEFAULT_GAMEPAD_MAP.a);
+  assert.equal(clean.gamepadMap.b, 3);
+});

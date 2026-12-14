@@ -22,6 +22,7 @@ this protocol yet; today the gateway is the only server.
 | `/`, `/app.js`, `/logic.js`, `/style.css` | GET | no | Static web client |
 | `/api/status` | GET | yes | Status object below |
 | `/api/frame` | GET | yes | Latest JPEG, or `503` when no frame exists |
+| `/api/stream.mjpeg` | GET | yes | Multipart MJPEG (`--frame` parts with `Content-Length`), latest frames only, max 4 concurrent streams (`429` beyond) |
 | `/api/ping` | GET | yes | `{ok, seq, server_time_ms}` heartbeat |
 | `/api/settings` | POST | yes | Applies `{height, quality, fps}` to next captures |
 | `/api/input` | POST | yes | Complete controller state; `503` when input is disabled, `429` above ~125 states/s |
@@ -38,7 +39,7 @@ feature, `503` backend unavailable.
   "connected": true, "error": "", "seq": 123,
   "width": 426, "height": 240, "capture_ms": 40,
   "fps": 14.8, "kbps": 900, "audio": false, "input": true,
-  "protocol_version": 1, "transport": ["jpeg-polling"],
+  "protocol_version": 1, "transport": ["jpeg-polling", "mjpeg"],
   "settings": {"height": 240, "quality": 65, "fps": 15}
 }
 ```
@@ -72,10 +73,10 @@ Anything else is `400` and changes nothing.
 
 ## Available vs unavailable
 
-- Available today: JPEG polling video, controller state input (experimental
+- Available today: JPEG polling and MJPEG video, controller state input (experimental
   XDK automation), settings, heartbeat, English/Portuguese UI.
 - Unavailable: console audio (`audio: false`, `/api/audio` → `501`),
-  MJPEG/H.264/WebRTC transports, native plugin hosting, internet access.
+  H.264/WebRTC transports, native plugin hosting, internet access.
   The client transport boundary is ready for those, but they must not be
   presented as working until a backend advertises them in `transport`.
 

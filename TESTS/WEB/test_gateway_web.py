@@ -62,7 +62,7 @@ class GatewayWebTests(unittest.TestCase):
         with self.request("/api/status") as r:
             status = json.load(r)
         self.assertEqual(status["protocol_version"], 1)
-        self.assertEqual(status["transport"], ["jpeg-polling"])
+        self.assertEqual(status["transport"], ["jpeg-polling", "mjpeg"])
         self.assertFalse(status["audio"])
         self.assertEqual(status["settings"]["height"], 240)
 
@@ -87,8 +87,20 @@ class GatewayWebTests(unittest.TestCase):
                 self.request("/api/settings", "POST", bad)
             self.assertEqual(ctx.exception.code, 400)
 
+    def test_mjpeg_stream_sends_multipart_frames(self):
+        response = self.request("/api/stream.mjpeg")
+        try:
+            self.assertIn("multipart/x-mixed-replace",
+                          response.headers["Content-Type"])
+            chunk = response.read(4096)
+            self.assertIn(b"--frame", chunk)
+            self.assertIn(b"Content-Type: image/jpeg", chunk)
+            self.assertIn(b"synthetic-jpeg", chunk)
+        finally:
+            response.close()
+
     def test_auth_required_for_api(self):
-        for path in ("/api/status", "/api/ping", "/api/frame", "/api/audio"):
+        for path in ("/api/status", "/api/ping", "/api/frame", "/api/audio", "/api/stream.mjpeg"):
             with self.assertRaises(HTTPError) as ctx:
                 self.request(path, auth=False)
             self.assertEqual(ctx.exception.code, 401)

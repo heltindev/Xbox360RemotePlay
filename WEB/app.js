@@ -25,6 +25,7 @@ function applyLanguage() {
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
   $("lang").value = settings.language;
   renderKeymap();
+  renderPadmap();
 }
 
 /* ---------- Audio module (prepared, honestly unavailable) ----------
@@ -188,6 +189,7 @@ function applyTouchSettings() {
   root.classList.toggle("on", settings.touchVisible && (coarse || "ontouchstart" in window));
   root.style.setProperty("--touch-opacity", settings.touchOpacity);
   root.style.setProperty("--touch-scale", settings.touchScale);
+  root.style.transform = `translateY(${settings.touchOffset}px)`;
   document.documentElement.style.setProperty("--touch-opacity", settings.touchOpacity);
   document.documentElement.style.setProperty("--touch-scale", settings.touchScale);
 }
@@ -205,6 +207,38 @@ function renderKeymap() {
     root.append(b);
   }
 }
+
+/* ---------- Gamepad remapping ---------- */
+let listeningPadAction = null;
+function renderPadmap() {
+  const root = $("padmap");
+  if (!root) return;
+  root.innerHTML = "";
+  for (const action of Object.keys(L.DEFAULT_GAMEPAD_MAP)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    if (listeningPadAction === action) b.classList.add("listening");
+    b.innerHTML = `<span>${action}</span><b>${listeningPadAction === action ? t("pressButton") : "#" + settings.gamepadMap[action]}</b>`;
+    b.onclick = () => { listeningPadAction = action; renderPadmap(); };
+    root.append(b);
+  }
+}
+setInterval(() => {
+  if (!listeningPadAction) return;
+  const pad = currentGamepad();
+  if (!pad) return;
+  const index = pad.buttons.findIndex((b) => b.pressed);
+  if (index >= 0) {
+    // Swap with whichever action held that button, so no two actions share one.
+    const previous = settings.gamepadMap[listeningPadAction];
+    for (const action of Object.keys(settings.gamepadMap)) {
+      if (settings.gamepadMap[action] === index) settings.gamepadMap[action] = previous;
+    }
+    settings.gamepadMap[listeningPadAction] = index;
+    listeningPadAction = null;
+    saveSettings(); renderPadmap();
+  }
+}, 50);
 
 /* ---------- Gateway transport ---------- */
 let token = "", generation = 0, frameUrl = "", inputEnabled = false, inputBusy = false;
@@ -271,6 +305,46 @@ async function disconnect() {
   if (frameUrl) { URL.revokeObjectURL(frameUrl); frameUrl = ""; }
 }
 
+/* MJPEG over fetch so the Authorization header is sent (an <img> cannot).
+   Parses multipart parts incrementally; each complete JPEG replaces the
+   previous object URL, so no frame queue can build up. */
+async function runMjpeg(id) {
+  const response = await api("/api/stream.mjpeg");
+  if (!response.ok || !response.body) throw new Error(t("rejected"));
+  const reader = response.body.getReader();
+  let buffer = new Uint8Array(0);
+  const append = (chunk) => {
+    const next = new Uint8Array(buffer.length + chunk.length);
+    next.set(buffer); next.set(chunk, buffer.length); buffer = next;
+  };
+  while (id === generation) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    append(value);
+    for (;;) {
+      const text = new TextDecoder("latin1").decode(buffer);
+      const headerEnd = text.indexOf("\r\n\r\n");
+      if (headerEnd < 0) break;
+      const match = /Content-Length: (\d+)/i.exec(text.slice(0, headerEnd));
+      if (!match) { buffer = buffer.slice(headerEnd + 4); continue; }
+      const length = Number(match[1]);
+      const start = headerEnd + 4;
+      if (buffer.length < start + length) break;
+      const jpeg = buffer.slice(start, start + length);
+      buffer = buffer.slice(start + length);
+      const url = URL.createObjectURL(new Blob([jpeg], { type: "image/jpeg" }));
+      const old = frameUrl;
+      frameUrl = url;
+      $("screen").src = url;
+      $("screen").hidden = false;
+      $("message").hidden = true;
+      if (old) URL.revokeObjectURL(old);
+    }
+    if (buffer.length > 4 * 1024 * 1024) buffer = new Uint8Array(0);
+  }
+  try { await reader.cancel(); } catch {}
+}
+
 async function connect() {
   await disconnect();
   token = $("token").value.trim();
@@ -281,6 +355,9 @@ async function connect() {
   const id = ++generation;
   let seq = -1, failures = 0;
   await pushGatewaySettings();
+  if (settings.transport !== "jpeg-polling") {
+    runMjpeg(id).catch(() => { /* status loop reports/reconnects */ });
+  }
   while (id === generation) {
     try {
       const started = performance.now();
@@ -303,7 +380,7 @@ async function connect() {
         $("screen").hidden = true;
         $("message").hidden = false;
         $("message").textContent = t("noFrame");
-      } else if (s.seq !== seq) {
+      } else if (settings.transport === "jpeg-polling" && s.seq !== seq) {
         /* Latest-frame polling: a slow fetch never queues stale frames,
            the next poll simply takes the newest sequence. */
         const f = await api("/api/frame");
@@ -344,6 +421,8 @@ function bindSettings() {
   $("touchVisible").checked = settings.touchVisible;
   $("touchOpacity").value = settings.touchOpacity;
   $("touchScale").value = settings.touchScale;
+  $("touchOffset").value = settings.touchOffset;
+  $("transport").value = settings.transport;
   $("volume").value = settings.volume;
   $("mute").checked = settings.muted;
 
@@ -363,6 +442,9 @@ function bindSettings() {
   $("volume").oninput = () => { settings.volume = Number($("volume").value); saveSettings(); audio.ensure(); };
   $("mute").onchange = () => { settings.muted = $("mute").checked; saveSettings(); audio.applyVolume(); };
   $("resetKeys").onclick = () => { settings.keys = { ...L.DEFAULT_KEYS }; saveSettings(); renderKeymap(); };
+  $("resetGamepad").onclick = () => { settings.gamepadMap = { ...L.DEFAULT_GAMEPAD_MAP }; saveSettings(); renderPadmap(); };
+  $("touchOffset").oninput = () => { settings.touchOffset = Number($("touchOffset").value); saveSettings(); applyTouchSettings(); };
+  $("transport").onchange = () => { settings.transport = $("transport").value; saveSettings(); };
   $("connect").onclick = connect;
   $("disconnect").onclick = disconnect;
   $("fullscreen").onclick = () =>

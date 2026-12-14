@@ -99,6 +99,13 @@
         <input id="quality" type="number" min="30" max="90" step="1">
       </label>
       <label class="check"><input id="lowLatency" type="checkbox"> <span data-t="lowLatency">Low-latency mode</span></label>
+      <label class="field"><span data-t="transport">Video transport</span>
+        <select id="transport">
+          <option value="auto">Auto (MJPEG)</option>
+          <option value="mjpeg">MJPEG</option>
+          <option value="jpeg-polling">JPEG polling</option>
+        </select>
+      </label>
       <label class="field"><span data-t="deadzone">Stick deadzone</span>
         <input id="deadzone" type="range" min="0" max="0.5" step="0.01">
       </label>
@@ -115,11 +122,18 @@
       <label class="field"><span data-t="touchScale">Touch size</span>
         <input id="touchScale" type="range" min="0.6" max="1.6" step="0.05">
       </label>
+      <label class="field"><span data-t="touchPosition">Touch vertical position</span>
+        <input id="touchOffset" type="range" min="-80" max="80" step="4">
+      </label>
     </div>
     <h3 data-t="keyboard">Keyboard mapping</h3>
     <p class="muted" data-t="keysHint">Click a key binding, then press the new key.</p>
     <div id="keymap" class="keymap"></div>
     <button id="resetKeys" data-t="resetKeys">Reset keys</button>
+    <h3 data-t="gamepadMapping">Gamepad mapping</h3>
+    <p class="muted" data-t="gamepadHint">Click an action, then press the physical button to assign it.</p>
+    <div id="padmap" class="keymap"></div>
+    <button id="resetGamepad" data-t="resetGamepad">Reset gamepad</button>
   </section>
 
   <section class="card">

@@ -42,21 +42,28 @@
   const GAMEPAD_BUTTONS = ["a", "b", "x", "y", "lb", "rb", null, null,
     "back", "start", "leftStick", "rightStick",
     "dpadUp", "dpadDown", "dpadLeft", "dpadRight"];
+  const DEFAULT_GAMEPAD_MAP = Object.freeze({
+    a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7,
+    back: 8, start: 9, leftStick: 10, rightStick: 11,
+    dpadUp: 12, dpadDown: 13, dpadLeft: 14, dpadRight: 15
+  });
   function gamepadState(pad, options) {
     const opts = options || {};
     if (!pad || !Array.isArray(pad.buttons) || !Array.isArray(pad.axes)) {
       return { ...NEUTRAL };
     }
+    const map = { ...DEFAULT_GAMEPAD_MAP, ...(opts.gamepadMap || {}) };
     let buttons = 0;
-    GAMEPAD_BUTTONS.forEach((action, i) => {
-      if (action && pad.buttons[i] && pad.buttons[i].pressed) {
+    for (const action of ACTIONS) {
+      const i = map[action];
+      if (Number.isInteger(i) && pad.buttons[i] && pad.buttons[i].pressed) {
         buttons |= BUTTON_BITS[action];
       }
-    });
+    }
     const trigger = (i) => Math.round(clamp(pad.buttons[i] ? pad.buttons[i].value : 0, 0, 1) * 255);
     return {
       buttons,
-      lt: trigger(6), rt: trigger(7),
+      lt: trigger(map.lt), rt: trigger(map.rt),
       lx: axisToInt16(pad.axes[0] || 0, opts.deadzone, opts.sensitivity, false),
       ly: axisToInt16(pad.axes[1] || 0, opts.deadzone, opts.sensitivity, true),
       rx: axisToInt16(pad.axes[2] || 0, opts.deadzone, opts.sensitivity, false),
@@ -88,8 +95,9 @@
   const DEFAULT_SETTINGS = Object.freeze({
     language: "en", gatewayUrl: "", height: 240, fps: 15, quality: 65,
     volume: 0.8, muted: false, deadzone: 0.12, sensitivity: 1,
-    lowLatency: true, touchVisible: true, touchOpacity: 0.55,
-    touchScale: 1, keys: { ...DEFAULT_KEYS }
+    lowLatency: true, transport: "auto", touchVisible: true, touchOpacity: 0.55,
+    touchScale: 1, touchOffset: 0, keys: { ...DEFAULT_KEYS },
+    gamepadMap: { ...DEFAULT_GAMEPAD_MAP }
   });
 
   function sanitizeSettings(input) {
@@ -103,6 +111,13 @@
       }
     }
     const pick = (value, allowed, fallback) => allowed.includes(value) ? value : fallback;
+    const gamepadMap = { ...DEFAULT_GAMEPAD_MAP };
+    if (s.gamepadMap && typeof s.gamepadMap === "object") {
+      for (const action of Object.keys(DEFAULT_GAMEPAD_MAP)) {
+        const v = s.gamepadMap[action];
+        if (Number.isInteger(v) && v >= 0 && v <= 31) gamepadMap[action] = v;
+      }
+    }
     return {
       language: pick(s.language, ["en", "pt"], "en"),
       gatewayUrl: typeof s.gatewayUrl === "string" ? s.gatewayUrl.slice(0, 200) : "",
@@ -114,10 +129,12 @@
       deadzone: clamp(s.deadzone === undefined ? 0.12 : s.deadzone, 0, 0.5),
       sensitivity: clamp(s.sensitivity === undefined ? 1 : s.sensitivity, 0.1, 3) || 1,
       lowLatency: s.lowLatency !== false,
+      transport: pick(s.transport, ["auto", "jpeg-polling", "mjpeg"], "auto"),
       touchVisible: s.touchVisible !== false,
       touchOpacity: clamp(s.touchOpacity === undefined ? 0.55 : s.touchOpacity, 0.1, 1),
       touchScale: clamp(s.touchScale === undefined ? 1 : s.touchScale, 0.6, 1.6) || 1,
-      keys
+      touchOffset: Math.round(clamp(s.touchOffset, -80, 80)) || 0,
+      keys, gamepadMap
     };
   }
 
@@ -146,7 +163,11 @@
       audioUnavailable: "Console audio capture is not implemented yet (Agent 01). No audio is simulated.",
       about: "About", aboutText: "Free and open source remote play for Xbox 360 RGH/JTAG. Video and input run through the PC gateway today; the final goal is hosting everything on the console plugin.",
       notice: "Audio and native console hosting are not implemented yet.",
-      keysHint: "Click a key binding, then press the new key. Bindings are ignored while typing in fields."
+      keysHint: "Click a key binding, then press the new key. Bindings are ignored while typing in fields.",
+      gamepadMapping: "Gamepad mapping", pressButton: "Press a button…",
+      gamepadHint: "Click an action, then press the physical button to assign it.",
+      resetGamepad: "Reset gamepad", transport: "Video transport",
+      touchPosition: "Touch vertical position"
     },
     pt: {
       tagline: "Jogue seu Xbox 360 no navegador", experimental: "EXPERIMENTAL · GATEWAY NO PC",
@@ -172,14 +193,18 @@
       audioUnavailable: "A captura de áudio do console ainda não foi implementada (IA 01). Nenhum áudio é simulado.",
       about: "Sobre", aboutText: "Remote play gratuito e open source para Xbox 360 RGH/JTAG. Hoje vídeo e controle passam pelo gateway no PC; a meta final é hospedar tudo no plugin do console.",
       notice: "Áudio e hospedagem nativa no console ainda não implementados.",
-      keysHint: "Clique numa tecla e aperte a nova. Os atalhos são ignorados enquanto você digita nos campos."
+      keysHint: "Clique numa tecla e aperte a nova. Os atalhos são ignorados enquanto você digita nos campos.",
+      gamepadMapping: "Mapeamento do controle", pressButton: "Aperte um botão…",
+      gamepadHint: "Clique numa ação e aperte o botão físico para atribuir.",
+      resetGamepad: "Restaurar controle", transport: "Transporte de vídeo",
+      touchPosition: "Posição vertical do touch"
     }
   };
 
   const api = {
     BUTTON_BITS, ACTIONS, DEFAULT_KEYS, NEUTRAL, clamp, axisToInt16,
     gamepadState, mergeStates, keyboardState,
-    DEFAULT_SETTINGS, sanitizeSettings, I18N
+    DEFAULT_SETTINGS, sanitizeSettings, I18N, DEFAULT_GAMEPAD_MAP
   };
   root.RPLogic = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

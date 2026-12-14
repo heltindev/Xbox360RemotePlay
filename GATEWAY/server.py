@@ -56,7 +56,7 @@ class Latest:
             return dict(connected=self.data is not None, error=self.error, seq=self.seq,
                         width=self.size[0], height=self.size[1], capture_ms=self.ms,
                         fps=self.rate, kbps=self.kbps, audio=False,
-                        protocol_version=1, transport=["jpeg-polling"],
+                        protocol_version=1, transport=["jpeg-polling","mjpeg"],
                         settings=self.settings())
 
 class Server(ThreadingHTTPServer):
@@ -65,6 +65,8 @@ class Server(ThreadingHTTPServer):
         self.latest, self.token, self.controller = latest, token, controller
         self.last_input_at = 0.0
         self.input_lock = threading.Lock()
+        self.streams = 0
+        self.streams_lock = threading.Lock()
         super().__init__(address, Handler)
 
 class Handler(BaseHTTPRequestHandler):
@@ -110,12 +112,47 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/audio":
             # Honest placeholder: console audio capture does not exist yet.
             self.reply(501,{"error":"Audio capture unavailable","audio":False})
+        elif self.path == "/api/stream.mjpeg":
+            self.stream_mjpeg()
         elif self.path == "/api/frame":
             with self.server.latest.lock:
                 frame = self.server.latest.data
             if frame is None: self.reply(503,{"error":"No frame available"})
             else: self.send_bytes(200,frame,"image/jpeg")
         else: self.reply(404,{"error":"Not found"})
+    def stream_mjpeg(self):
+        """Multipart MJPEG of latest frames only; slow clients skip frames.
+        Bounded to 4 concurrent streams; ends when the client disconnects."""
+        with self.server.streams_lock:
+            if self.server.streams >= 4:
+                self.reply(429,{"error":"Too many streams"})
+                return
+            self.server.streams += 1
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type","multipart/x-mixed-replace; boundary=frame")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Content-Security-Policy","default-src 'none'; frame-ancestors 'none'")
+            self.end_headers()
+            seq = -1
+            while not self.server.latest.stop.is_set():
+                with self.server.latest.lock:
+                    frame, current = self.server.latest.data, self.server.latest.seq
+                if frame is not None and current != seq:
+                    seq = current
+                    self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\n")
+                    self.wfile.write(f"Content-Length: {len(frame)}\r\n\r\n".encode())
+                    self.wfile.write(frame)
+                    self.wfile.write(b"\r\n")
+                    self.wfile.flush()
+                else:
+                    time.sleep(0.01)
+        except (BrokenPipeError,ConnectionResetError,OSError):
+            pass
+        finally:
+            with self.server.streams_lock:
+                self.server.streams -= 1
     def read_json(self, limit=512):
         n = int(self.headers.get("Content-Length", "0"))
         if not 0 < n <= limit: raise ValueError("Invalid length")
