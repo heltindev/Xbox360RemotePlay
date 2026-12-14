@@ -108,3 +108,23 @@ class GatewayWebTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmbedAssetsTests(unittest.TestCase):
+    def test_embedded_assets_header_contains_client(self):
+        import subprocess
+        import tempfile
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "embedded_assets.h"
+            subprocess.run(
+                [sys.executable, str(root / "WEB" / "embed_assets.py"),
+                 str(output)], check=True, capture_output=True)
+            header = output.read_text()
+        for needle in ("rp_embedded_assets", '"/index.html"', '"/app.js"',
+                       '"/logic.js"', '"/style.css"', "RpEmbeddedAsset"):
+            self.assertIn(needle, header)
+        # Every asset byte is present: lengths in the header match the files.
+        for name in ("index.html", "style.css", "logic.js", "app.js"):
+            size = (root / "WEB" / name).stat().st_size
+            self.assertIn(f"_len = {size};", header)
