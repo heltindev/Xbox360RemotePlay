@@ -1,8 +1,133 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xbox360RemotePlay</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body><main><header><div><span class="eyebrow">EXPERIMENTAL · PC GATEWAY</span><h1>Xbox360<span>RemotePlay</span></h1></div><select id="lang" aria-label="Language"><option value="en">English</option><option value="pt">Português</option></select></header>
-<section class="connect"><label for="token" data-t="token">Session token</label><input id="token" type="password" autocomplete="off" placeholder="Token from gateway"><button id="connect" data-t="connect">Connect</button><button id="disconnect" data-t="disconnect">Disconnect</button></section>
-<div class="stats"><span id="state" role="status">Disconnected</span><span id="fps">— FPS</span><span id="size">—</span><span id="latency">— ms</span><span id="bandwidth">— kbps</span></div>
-<section id="player"><img id="screen" alt="Console frame" hidden><p id="message" data-t="waiting">Connect to the local gateway to view the console.</p><button id="fullscreen" data-t="fullscreen">Fullscreen</button></section>
-<section class="controls"><h2 data-t="controls">Controller</h2><p id="inputstatus">Input disabled</p><div id="pad"></div><p data-t="keys">Keyboard: arrows, Z/X/A/S, Q/W, Enter, Backspace. Standard browser gamepad supported when enabled.</p></section>
-<footer>Open source · @heltonleiras · <span data-t="notice">Audio and native console hosting are not implemented.</span></footer></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xbox360RemotePlay</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/logic.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <span class="eyebrow" data-t="experimental">EXPERIMENTAL · PC GATEWAY</span>
+      <h1>Xbox360<span>RemotePlay</span></h1>
+      <p class="tagline" data-t="tagline">Play your Xbox 360 in the browser</p>
+    </div>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="pt">Português</option>
+    </select>
+  </header>
+
+  <section class="card connect" aria-labelledby="connect-title">
+    <h2 id="connect-title" data-t="connectTitle">Connect to your console</h2>
+    <div class="row">
+      <label class="field grow">
+        <span data-t="token">Session token</span>
+        <input id="token" type="password" autocomplete="off" placeholder="••••••••">
+        <small data-t="tokenHint">Shown in the gateway terminal. It is kept in memory only.</small>
+      </label>
+      <label class="field grow">
+        <span data-t="gateway">Gateway address</span>
+        <input id="gateway" type="url" autocomplete="off" placeholder="http://127.0.0.1:8765">
+        <small data-t="gatewayHint">Empty = this page's origin (recommended).</small>
+      </label>
+    </div>
+    <div class="row">
+      <button id="connect" class="primary" data-t="connect">Connect</button>
+      <button id="disconnect" data-t="disconnect">Disconnect</button>
+      <span id="state" role="status" class="pill">Disconnected</span>
+    </div>
+  </section>
+
+  <div class="stats">
+    <span id="fps">— FPS</span>
+    <span id="size">—</span>
+    <span id="latency">— ms</span>
+    <span id="ping">— ms ping</span>
+    <span id="bandwidth">— kbps</span>
+  </div>
+
+  <section id="player" aria-label="Console screen">
+    <img id="screen" alt="Console frame" hidden>
+    <p id="message" data-t="waiting">Connect to the gateway to view the console.</p>
+    <div id="touch"></div>
+    <div class="player-tools">
+      <button id="fit" data-t="fit">Fit</button>
+      <button id="fullscreen" data-t="fullscreen">Fullscreen</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="controls">Controller</h2>
+    <p id="inputstatus">Input disabled</p>
+    <p id="gamepadstatus">No gamepad detected. Press any button on it.</p>
+    <details>
+      <summary data-t="diagnostics">Input diagnostics</summary>
+      <pre id="diagnostics">{}</pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2 data-t="audio">Audio</h2>
+    <p class="muted" data-t="audioUnavailable">Console audio capture is not implemented yet (Agent 01). No audio is simulated.</p>
+    <div class="row">
+      <label class="field grow">
+        <span data-t="volume">Volume</span>
+        <input id="volume" type="range" min="0" max="1" step="0.01">
+      </label>
+      <label class="check"><input id="mute" type="checkbox"> <span data-t="mute">Mute</span></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="settings">Settings</h2>
+    <div class="grid">
+      <label class="field"><span data-t="resolution">Resolution</span>
+        <select id="height">
+          <option value="240">240p</option><option value="360">360p</option>
+          <option value="480">480p</option><option value="720">720p</option>
+        </select>
+      </label>
+      <label class="field"><span data-t="fpsTarget">Requested FPS</span>
+        <input id="fpsTarget" type="number" min="1" max="30" step="1">
+      </label>
+      <label class="field"><span data-t="quality">JPEG quality</span>
+        <input id="quality" type="number" min="30" max="90" step="1">
+      </label>
+      <label class="check"><input id="lowLatency" type="checkbox"> <span data-t="lowLatency">Low-latency mode</span></label>
+      <label class="field"><span data-t="deadzone">Stick deadzone</span>
+        <input id="deadzone" type="range" min="0" max="0.5" step="0.01">
+      </label>
+      <label class="field"><span data-t="sensitivity">Stick sensitivity</span>
+        <input id="sensitivity" type="range" min="0.1" max="3" step="0.05">
+      </label>
+    </div>
+    <h3 data-t="touch">Touch controls</h3>
+    <div class="grid">
+      <label class="check"><input id="touchVisible" type="checkbox"> <span data-t="touchShow">Show touch controls</span></label>
+      <label class="field"><span data-t="touchOpacity">Touch opacity</span>
+        <input id="touchOpacity" type="range" min="0.1" max="1" step="0.05">
+      </label>
+      <label class="field"><span data-t="touchScale">Touch size</span>
+        <input id="touchScale" type="range" min="0.6" max="1.6" step="0.05">
+      </label>
+    </div>
+    <h3 data-t="keyboard">Keyboard mapping</h3>
+    <p class="muted" data-t="keysHint">Click a key binding, then press the new key.</p>
+    <div id="keymap" class="keymap"></div>
+    <button id="resetKeys" data-t="resetKeys">Reset keys</button>
+  </section>
+
+  <section class="card">
+    <h2 data-t="about">About</h2>
+    <p data-t="aboutText">Free and open source remote play for Xbox 360 RGH/JTAG.</p>
+  </section>
+
+  <footer>Open source · @heltonleiras · <span data-t="notice">Audio and native console hosting are not implemented yet.</span></footer>
+</main>
+</body>
+</html>

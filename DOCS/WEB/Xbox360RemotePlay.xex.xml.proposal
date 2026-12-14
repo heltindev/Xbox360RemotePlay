@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!-- imagexex config for Xbox360RemotePlay.xex (DashLaunch sysdll plugin).
+     Format follows the public DashLaunch plugin examples
+     (dclstn/Xbox360AutoDNS and pookatv/XenonFPS).
+     The base address must not overlap any other loaded plugin;
+     verify it against the console launch.ini before testing and
+     change it here if another plugin already uses this range. -->
+<xex>
+  <baseaddr addr="0x91B00000" />
+  <sysdll />
+  <format>
+    <compressed />
+  </format>
+  <mediatypes>
+    <allpackages />
+  </mediatypes>
+  <gameregion>
+    <all />
+  </gameregion>
+  <version major="0" minor="1" build="0" qfe="0" />
+  <exportcontainer name="/" />
+</xex>
