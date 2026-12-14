@@ -51,6 +51,21 @@ Both returned 0x10000 in PPC32 big-endian emulation. The test checks the
 XEX header and runs the linked DLL's version export. It does not boot the
 XEX, execute DllMain, emulate the kernel or validate DashLaunch.
 
+### Optional Xenon instruction check
+
+Keep the separately supplied FFmpeg 0.10.2 Xenon tree at
+`ffmpeg360-h264-xenon-main/` in the repository root. With XEDK set and
+both builds present, run `python -B TESTS/audit_xenon.py` from the root.
+The adapter passes XDK dumpbin instruction words to the original
+`verify/vmxaudit.py` classifier. It checks a known positive and negative
+and fails on empty disassembly or flagged words. A clean scan only covers
+the classifier's 22 patterns in the disassembled DLLs.
+
+The supplied `verify/cfg-xenon-altivec.sh` enables H.264 decoding and
+disables encoders. The libx264 wrappers in libavcodec require a separate
+encoder. No FFmpeg code is linked into the Stage 01 plugin. Keep the
+vendor tree and its NOTICE.md and license files intact.
+
 - Release build: successful on Visual Studio 2010 Xbox 360 toolchain (compiler 16.00.11886.00, imagexex 2.0.21256.0).
 - Release rebuild: 233472 bytes, XEX2, module flags 0x0A (previously 0x09),
   image base 0x80100000 selected by imagexex. The web branch proposal's
