@@ -18,9 +18,9 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ItemDefinitionGroup>
     <ClCompile><PrecompiledHeader>NotUsing</PrecompiledHeader><WarningLevel>Level3</WarningLevel><PreprocessorDefinitions>X360RP_BUILD;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
-    <Link><OutputFile>$(OutDir)$(TargetName).dll</OutputFile><LinkDLL>true</LinkDLL><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>d3dx9.lib;d3d9.lib;xgraphics.lib;xapilib.lib;xboxkrnl.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+    <Link><OutputFile>$(OutDir)$(TargetName).dll</OutputFile><LinkDLL>true</LinkDLL><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>d3dx9.lib;d3d9.lib;xgraphics.lib;xnet.lib;xapilib.lib;xboxkrnl.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="src\main.cpp" /><ClCompile Include="src\log.cpp" /><ClCompile Include="src\native_capture.cpp" /><ClCompile Include="src\native_media.cpp" /></ItemGroup>
-  <ItemGroup><ClInclude Include="include\log.h" /><ClInclude Include="include\remoteplay_native.h" /><ClInclude Include="include\remoteplay_media.h" /></ItemGroup>
+  <ItemGroup><ClCompile Include="src\main.cpp" /><ClCompile Include="src\log.cpp" /><ClCompile Include="src\native_capture.cpp" /><ClCompile Include="src\native_media.cpp" /><ClCompile Include="src\native_http.cpp" /></ItemGroup>
+  <ItemGroup><ClInclude Include="include\log.h" /><ClInclude Include="include\remoteplay_native.h" /><ClInclude Include="include\remoteplay_media.h" /><ClInclude Include="include\remoteplay_http.h" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
