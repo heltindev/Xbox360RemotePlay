@@ -21,6 +21,12 @@ This DLL-style XEX only logs process attach/detach through OutputDebugStringA an
 
 ## Physical console test (not yet performed)
 
+**Hold installation.** This experimental build uses the XDK-selected system
+DLL base. Verify loader compatibility and check the address range against
+the console's loaded modules before enabling autoload. If either check is
+unavailable, do not install. Confirm an independent recovery path to edit
+launch.ini with the console off before proceeding.
+
 1. Back up the active DashLaunch launch.ini and keep an independently accessible copy.
 2. Copy the XEX to a folder on the console HDD, e.g. Hdd:\Plugins\Xbox360RemotePlay.xex.
 3. In DashLaunch, select an unused plugin slot; do not replace existing plugins. Save the configuration to the intended device.
@@ -31,7 +37,11 @@ This DLL-style XEX only logs process attach/detach through OutputDebugStringA an
 ## Validation
 
 - Release build: successful on Visual Studio 2010 Xbox 360 toolchain (compiler 16.00.11886.00, imagexex 2.0.21256.0).
-- Generated XEX: 233472 bytes, XEX2 magic.
+- Release rebuild: 233472 bytes, XEX2, module flags 0x0A (previously 0x09),
+  image base 0x80100000 selected by imagexex. The web branch proposal's
+  explicit 0x91B00000 failed with IM1038. No fixed address is specified.
+  The sysdll and export container configuration rebuilt without warnings.
 - Runtime verification: pending on a physical console.
-- Video, audio and remote input are not implemented. No stage 02 work until stage 01 is verified.
+- This plugin has no video, audio or input. Separate gateway and branch
+  experiments do not validate stage 01 or qualify for a stable release.
 - SDK files and generated build outputs are excluded from source control.

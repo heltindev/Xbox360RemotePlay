@@ -19,8 +19,10 @@
   <ItemDefinitionGroup>
     <ClCompile><PrecompiledHeader>NotUsing</PrecompiledHeader><WarningLevel>Level3</WarningLevel><AdditionalIncludeDirectories>$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
     <Link><OutputFile>$(OutDir)$(TargetName).dll</OutputFile><LinkDLL>true</LinkDLL><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>xapilib.lib;xboxkrnl.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+    <ImageXex><ConfigurationFile>$(ProjectDir)Xbox360RemotePlay.xex.xml</ConfigurationFile></ImageXex>
   </ItemDefinitionGroup>
   <ItemGroup><ClCompile Include="src\main.cpp" /><ClCompile Include="src\log.cpp" /></ItemGroup>
   <ItemGroup><ClInclude Include="include\log.h" /></ItemGroup>
+  <ItemGroup><None Include="Xbox360RemotePlay.xex.xml" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
