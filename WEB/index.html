@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xbox360RemotePlay</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><main><header><div><span class="eyebrow">EXPERIMENTAL · PC GATEWAY</span><h1>Xbox360<span>RemotePlay</span></h1></div><select id="lang" aria-label="Language"><option value="en">English</option><option value="pt">Português</option></select></header>
+<section class="connect"><label for="token" data-t="token">Session token</label><input id="token" type="password" autocomplete="off" placeholder="Token from gateway"><button id="connect" data-t="connect">Connect</button><button id="disconnect" data-t="disconnect">Disconnect</button></section>
+<div class="stats"><span id="state" role="status">Disconnected</span><span id="fps">— FPS</span><span id="size">—</span><span id="latency">— ms</span><span id="bandwidth">— kbps</span></div>
+<section id="player"><img id="screen" alt="Console frame" hidden><p id="message" data-t="waiting">Connect to the local gateway to view the console.</p><button id="fullscreen" data-t="fullscreen">Fullscreen</button></section>
+<section class="controls"><h2 data-t="controls">Controller</h2><p id="inputstatus">Input disabled</p><div id="pad"></div><p data-t="keys">Keyboard: arrows, Z/X/A/S, Q/W, Enter, Backspace. Standard browser gamepad supported when enabled.</p></section>
+<footer>Open source · @heltonleiras · <span data-t="notice">Audio and native console hosting are not implemented.</span></footer></main></body></html>
