@@ -4,7 +4,14 @@ Open-source experimental remote play for Xbox 360 RGH/JTAG by **@heltonleiras**.
 
 > Development preview. This is not a validated playable remote-play release. Video and controller operation have not yet been verified on a physical Xbox 360.
 
-## Current prototype
+## Console-only runtime requirement
+
+The Xbox must host the browser assets, authentication, capture, audio and
+controller service. A release must work with the development PC switched off
+and a browser on another device. The current Stage 01 plugin only logs
+initialization. Do not enable it at boot until the loader checks in BUILD.md pass.
+
+## Optional Windows test harness
 
 ```text
 Xbox 360 (XBDM) <--> Windows gateway <--> Browser
@@ -12,7 +19,7 @@ Xbox 360 (XBDM) <--> Windows gateway <--> Browser
 
 The Windows gateway uses a locally installed Xbox 360 XDK to request screenshots and optionally send automation controller states. The browser receives the latest JPEG over authenticated HTTP. The final goal is a self-hosted XEX without a PC.
 
-### Quick start
+### Developer tests only
 
 Requirements: Windows, Python 3.10+, local Xbox 360 XDK, a trusted LAN, and your own RGH/JTAG console with XBDM enabled.
 
@@ -39,6 +46,8 @@ Open [VISUAL STUDIO 2010/Xbox360RemotePlay.sln](VISUAL%20STUDIO%202010/Xbox360Re
 
 ```powershell
 python -m unittest discover -s TESTS -v
+python -m unittest discover -s TESTS/WEB -v
+node --test TESTS/WEB/logic.test.js
 ```
 
 Host tests use explicitly synthetic data; they do not prove console compatibility.

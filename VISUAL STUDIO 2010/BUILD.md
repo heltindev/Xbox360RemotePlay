@@ -36,6 +36,21 @@ launch.ini with the console off before proceeding.
 
 ## Validation
 
+Both Debug and Release use the XDK's inherited runtime libraries. Explicitly
+linking the release xapilib in Debug caused LNK2005 and LNK1169.
+After rebuilding both configurations, run from the repository root in a
+Python virtual environment:
+
+```powershell
+python -m pip install unicorn==2.1.4 pefile==2024.8.26
+python TESTS/check_ppc.py Debug
+python TESTS/check_ppc.py Release
+```
+
+Both returned 0x10000 in PPC32 big-endian emulation. The test checks the
+XEX header and runs the linked DLL's version export. It does not boot the
+XEX, execute DllMain, emulate the kernel or validate DashLaunch.
+
 - Release build: successful on Visual Studio 2010 Xbox 360 toolchain (compiler 16.00.11886.00, imagexex 2.0.21256.0).
 - Release rebuild: 233472 bytes, XEX2, module flags 0x0A (previously 0x09),
   image base 0x80100000 selected by imagexex. The web branch proposal's

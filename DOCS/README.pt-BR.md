@@ -2,7 +2,14 @@
 
 Protótipo experimental de Remote Play para Xbox 360 RGH/JTAG. O objetivo final é transmitir vídeo, áudio e controles diretamente pelo navegador, sem placa de captura e sem PC intermediário.
 
-## Testar o protótipo no Windows
+## Critério obrigatório para lançamento
+
+O Xbox deve servir a interface, autenticar o navegador e processar vídeo,
+áudio e comandos com o PC de desenvolvimento desligado. A etapa 01 ainda
+só registra a inicialização. Não ative o carregamento automático antes de
+verificar a compatibilidade do módulo e a recuperação descritas em BUILD.md.
+
+## Laboratório opcional no Windows
 
 1. Ligue seu Xbox 360 e confirme o IP atual e o funcionamento do XBDM na rede local.
 2. Na pasta do repositório, execute:
