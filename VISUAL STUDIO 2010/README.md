@@ -9,3 +9,7 @@ Editable Xbox360RemotePlay Stage 01 plugin project.
 - [BUILD.md](BUILD.md) — build, installation, recovery and validation notes
 
 Release XEX compiled successfully. Physical console validation is pending; this is not yet a working remote-play implementation.
+
+## Native development preview
+
+The new cooperative capture/media/HTTP APIs are available in the editable project. They are not automatically activated by DashLaunch. See [integration](../DOCS/NATIVE/INTEGRATION.md) and [HTTP adapter](../DOCS/NATIVE/HTTP.md). BUILD.md describes the original minimal loader test; the current binary requires separate runtime validation.
