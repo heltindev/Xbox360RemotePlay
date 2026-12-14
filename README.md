@@ -8,8 +8,7 @@ Open-source experimental remote play for Xbox 360 RGH/JTAG by **@heltonleiras**.
 
 The Xbox must host the browser assets, authentication, capture, audio and
 controller service. A release must work with the development PC switched off
-and a browser on another device. The current Stage 01 plugin only logs
-initialization. Do not enable it at boot until the loader checks in BUILD.md pass.
+and a browser on another device. The current Stage 01 plugin logs startup and requests a notification. Do not enable it at boot until the loader checks in BUILD.md pass.
 
 ## Optional Windows test harness
 
@@ -34,7 +33,7 @@ FPS is a target, not a performance promise. Capture latency is not end-to-end in
 
 ## Editable plugin
 
-Open [VISUAL STUDIO 2010/Xbox360RemotePlay.sln](VISUAL%20STUDIO%202010/Xbox360RemotePlay.sln). The stage 01 plugin builds as a DLL-style XEX but only logs initialization. It does not implement the PC gateway functions.
+Open [VISUAL STUDIO 2010/Xbox360RemotePlay.sln](VISUAL%20STUDIO%202010/Xbox360RemotePlay.sln). The stage 01 plugin builds as a DLL-style XEX but logs initialization and requests a startup notification. It does not implement the PC gateway functions.
 
 - [Build and safe console test](VISUAL%20STUDIO%202010/BUILD.md)
 - [Capture experiment](DOCS/CAPTURE.md)

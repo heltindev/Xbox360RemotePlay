@@ -17,7 +17,7 @@ Output: `bin\Release\Xbox360RemotePlay.xex`.
 
 ## Stage 01 behavior
 
-This DLL-style XEX only logs process attach/detach through OutputDebugStringA and exports a version function. It does not create worker threads, open network sockets, hook games, modify the NAND or write persistent data.
+The plugin logs attach/detach and starts a one-shot worker. After 10 seconds it requests a system toast (Xbox360RemotePlay: plugin carregado) using the undocumented XAM export 656 observed in [XeUnshackle](https://github.com/Byrom90/XeUnshackle/blob/main/Utils.cpp). No achievement is awarded. Dashboard readiness and notification settings can affect visibility. Keep the module loaded until shutdown. Hot unloading during the worker can crash the console. No HTTP listener, network sockets or persistent writes.
 
 ## Physical console test (not yet performed)
 
