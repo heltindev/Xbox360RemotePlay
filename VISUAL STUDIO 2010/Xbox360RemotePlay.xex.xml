@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <xex>
   <sysdll />
+  <baseaddr addr="0x808F0000" />
   <exportcontainer name="/" />
 </xex>

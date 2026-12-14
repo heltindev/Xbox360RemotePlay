@@ -21,8 +21,8 @@ The plugin logs attach/detach and starts a one-shot worker. After 10 seconds it 
 
 ## Physical console test (not yet performed)
 
-**Hold installation.** This experimental build uses the XDK-selected system
-DLL base. Verify loader compatibility and check the address range against
+**Experimental.** This build uses a fixed system DLL base. Verify
+loader compatibility and check the address range against
 the console's loaded modules before enabling autoload. If either check is
 unavailable, do not install. Confirm an independent recovery path to edit
 launch.ini with the console off before proceeding.
@@ -68,8 +68,10 @@ vendor tree and its NOTICE.md and license files intact.
 
 - Release build: successful on Visual Studio 2010 Xbox 360 toolchain (compiler 16.00.11886.00, imagexex 2.0.21256.0).
 - Release rebuild: 233472 bytes, XEX2, module flags 0x0A (previously 0x09),
-  image base 0x80100000 selected by imagexex. The web branch proposal's
-  explicit 0x91B00000 failed with IM1038. No fixed address is specified.
+  image base 0x808F0000, Release end 0x80950000 (exclusive).
+  The old 0x80100000 default overlapped the kernel on the test console.
+  The new range did not overlap the observed module list. Other configurations
+  and startup modules can differ. Never reuse the old binary for autoload.
   The sysdll and export container configuration rebuilt without warnings.
 - Runtime verification: pending on a physical console.
 - This plugin has no video, audio or input. Separate gateway and branch
