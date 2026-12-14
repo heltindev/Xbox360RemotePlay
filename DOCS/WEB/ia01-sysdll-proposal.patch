@@ -1,0 +1,25 @@
+﻿diff --git a/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj b/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj
+index 039a58a..1fc0a79 100644
+--- a/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj	
++++ b/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj	
+@@ -19,8 +19,10 @@
+   <ItemDefinitionGroup>
+     <ClCompile><PrecompiledHeader>NotUsing</PrecompiledHeader><WarningLevel>Level3</WarningLevel><AdditionalIncludeDirectories>$(ProjectDir)include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+     <Link><OutputFile>$(OutDir)$(TargetName).dll</OutputFile><LinkDLL>true</LinkDLL><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>xapilib.lib;xboxkrnl.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
++    <ImageXex><ConfigurationFile>$(ProjectDir)Xbox360RemotePlay.xex.xml</ConfigurationFile></ImageXex>
+   </ItemDefinitionGroup>
+   <ItemGroup><ClCompile Include="src\main.cpp" /><ClCompile Include="src\log.cpp" /></ItemGroup>
+   <ItemGroup><ClInclude Include="include\log.h" /></ItemGroup>
++  <ItemGroup><None Include="Xbox360RemotePlay.xex.xml" /></ItemGroup>
+   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+ </Project>
+diff --git a/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj.filters b/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj.filters
+index 079ca70..182fff6 100644
+--- a/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj.filters	
++++ b/VISUAL STUDIO 2010/Xbox360RemotePlay.vcxproj.filters	
+@@ -3,4 +3,5 @@
+   <ItemGroup><Filter Include="Source Files"/><Filter Include="Header Files"/></ItemGroup>
+   <ItemGroup><ClCompile Include="src\main.cpp"><Filter>Source Files</Filter></ClCompile><ClCompile Include="src\log.cpp"><Filter>Source Files</Filter></ClCompile></ItemGroup>
+   <ItemGroup><ClInclude Include="include\log.h"><Filter>Header Files</Filter></ClInclude></ItemGroup>
++  <ItemGroup><None Include="Xbox360RemotePlay.xex.xml" /></ItemGroup>
+ </Project>
